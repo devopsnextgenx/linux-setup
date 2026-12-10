@@ -157,6 +157,8 @@ profile-zbox.local
 mcp-5432-zbox.local
 mcp-5433-zbox.local
 mcp-6543-zbox.local
+jellyfin-zbox.local
+plex-zbox.local
 EOF_LIST
 }
 

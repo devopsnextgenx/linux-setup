@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traefik gateway: no service at this address</title>
+  <style>
+    :root {
+      --bg: #eef2f1;
+      --surface: #ffffff;
+      --ink: #14201f;
+      --muted: #55666a;
+      --line: #cdd8d6;
+      --accent: #0b6e6e;
+      --code-bg: #14201f;
+      --code-ink: #dbeae7;
+      --code-dim: #7f9a96;
+      --warn-bg: #fff4d6;
+      --warn-ink: #5c4300;
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1717;
+        --surface: #172221;
+        --ink: #e3eeec;
+        --muted: #94a9a6;
+        --line: #2b3d3b;
+        --accent: #4fc3bd;
+        --code-bg: #0a1111;
+        --code-ink: #dbeae7;
+        --code-dim: #6f8a86;
+        --warn-bg: #3a2f0d;
+        --warn-ink: #f2dca0;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-padding-top: 1rem;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    main {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      line-height: 1.15;
+      margin: 0 0 .75rem;
+      letter-spacing: -.02em;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin: 2.75rem 0 .5rem;
+      letter-spacing: -.01em;
+    }
+
+    h3 {
+      font-size: 1rem;
+      margin: 1.75rem 0 .35rem;
+    }
+
+    p {
+      margin: .5rem 0;
+      max-width: 42rem;
+    }
+
+    .lead {
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+
+    code,
+    pre,
+    .mono {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    :not(pre)>code {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: .08em .4em;
+      border-radius: 4px;
+      font-size: .88em;
+    }
+
+    dl.facts {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: .4rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0 0;
+    }
+
+    dl.facts dt {
+      color: var(--muted);
+    }
+
+    dl.facts dd {
+      margin: 0;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .codeblock {
+      position: relative;
+      margin: .75rem 0 1rem;
+    }
+
+    pre {
+      margin: 0;
+      padding: 1rem 1.1rem;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .84rem;
+      line-height: 1.65;
+    }
+
+    pre .c {
+      color: var(--code-dim);
+    }
+
+    button.copy {
+      position: absolute;
+      top: .5rem;
+      right: .5rem;
+      font: inherit;
+      font-size: .78rem;
+      padding: .25rem .65rem;
+      background: transparent;
+      color: var(--code-ink);
+      border: 1px solid var(--code-dim);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button.copy:hover {
+      border-color: var(--code-ink);
+    }
+
+    button.copy:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    ul.tight {
+      padding-left: 1.2rem;
+      max-width: 42rem;
+    }
+
+    ul.tight li {
+      margin: .35rem 0;
+    }
+
+    .note {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      padding: .75rem 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      max-width: 42rem;
+    }
+
+    :root {
+      --err: #b3261e;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --err: #ff9b92;
+      }
+    }
+
+    form.gen {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: .75rem 0 1rem;
+    }
+
+    .gen .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .gen label.f {
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+      font-size: .85rem;
+      color: var(--muted);
+      flex: 1 1 11rem;
+      min-width: 0;
+    }
+
+    .gen input[type=text],
+    .gen input[type=number] {
+      font: inherit;
+      font-size: .95rem;
+      padding: .45rem .6rem;
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .gen input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .gen .maps-head,
+    .gen .map {
+      display: grid;
+      grid-template-columns: 1fr 7.5rem 5.5rem;
+      gap: .5rem;
+      align-items: center;
+    }
+
+    .gen .maps-head {
+      font-size: .85rem;
+      color: var(--muted);
+      margin-bottom: .3rem;
+    }
+
+    .gen .maps {
+      display: grid;
+      gap: .5rem;
+      margin-bottom: .75rem;
+    }
+
+    button.btn {
+      font: inherit;
+      font-size: .88rem;
+      padding: .45rem .8rem;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 6px;
+    }
+
+    button.btn:hover {
+      border-color: var(--accent);
+    }
+
+    button.btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .gen .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1.5rem;
+      margin: 1rem 0 .25rem;
+    }
+
+    .gen .checks label {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      cursor: pointer;
+    }
+
+    .gen .checks input {
+      width: 1.05rem;
+      height: 1.05rem;
+      accent-color: var(--accent);
+    }
+
+    .gen .msg {
+      min-height: 1.4em;
+      margin-top: .5rem;
+      font-size: .88rem;
+      color: var(--muted);
+    }
+
+    .gen .msg.err {
+      color: var(--err);
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      color: var(--muted);
+      font-size: .9rem;
+      border-top: 1px solid var(--line);
+      padding-top: 1rem;
+    }
+
+    a {
+      color: var(--accent);
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+
+    <h1>Nothing is routed to this address yet.</h1>
+    <p class="lead">
+      You reached the Traefik gateway on this machine, but no service is registered for
+      the address you typed. This is the default page; it shows up for any host or path
+      that no other route claims.
+    </p>
+
+    <dl class="facts">
+      <dt>You asked for</dt>
+      <dd id="f-url">…</dd>
+      <dt>Host name</dt>
+      <dd id="f-host">…</dd>
+      <dt>Protocol</dt>
+      <dd id="f-proto">…</dd>
+      <dt>Served by</dt>
+      <dd>Traefik (catch-all router, lowest priority)</dd>
+    </dl>
+
+    <!-- ===== EDIT THIS SECTION: describe this host and what runs on it ===== -->
+    <h2>About this host</h2>
+    <p>
+      This is the shared services box. Apps run as Docker containers on the
+      <code>storage-services</code> network and are published through this gateway on
+      ports 80 (HTTP) and 443 (HTTPS).
+    </p>
+    <p>
+      HTTP is not redirected, so any service can be reached with either scheme.
+      HTTPS uses Traefik's built-in self-signed certificate unless a certificate is placed
+      in the <code>traefik-certs</code> folder, so browsers will show a warning.
+    </p>
+    <!-- ===== END EDIT ===== -->
+
+    <h2>Expose a service through Traefik</h2>
+    <p>
+      Add labels to the service in its own <code>docker-compose.yml</code>. Traefik reads them from the
+      Docker socket and creates the routes automatically, with no restart needed.
+    </p>
+
+    <h3>Label generator</h3>
+    <p>
+      Fill in the form and paste the result under your service. Add one mapping per
+      path and port; leave the path as <code>/</code> for the main route.
+    </p>
+
+    <form class="gen" id="gen" autocomplete="off">
+      <div class="row">
+        <label class="f">Service name
+          <input type="text" id="g-name" placeholder="myapp" spellcheck="false">
+        </label>
+        <label class="f">Subdomain
+          <input type="text" id="g-sub" placeholder="myapp" spellcheck="false">
+        </label>
+        <label class="f">Domain
+          <input type="text" id="g-dom" value="local" spellcheck="false">
+        </label>
+        <label class="f">Docker network
+          <input type="text" id="g-net" value="storage-services" spellcheck="false">
+        </label>
+      </div>
+
+      <div class="maps-head"><span>Path prefix</span><span>Container port</span><span></span></div>
+      <div class="maps" id="g-maps"></div>
+      <button type="button" class="btn" id="g-add">Add mapping</button>
+
+      <div class="checks">
+        <label><input type="checkbox" id="g-http" checked> HTTP (port 80)</label>
+        <label><input type="checkbox" id="g-https" checked> HTTPS (port 443)</label>
+      </div>
+      <div class="msg" id="g-msg" role="status" aria-live="polite"></div>
+    </form>
+
+    <div class="codeblock">
+      <pre id="gen-out"># Fill in the form to generate labels</pre>
+      <button class="copy" data-target="gen-out">Copy</button>
+    </div>
+    <p>
+      A path mapping with a longer prefix gets a higher priority, so <code>/api/v1</code> wins over
+      <code>/api</code>, which wins over <code>/</code>. All generated routes stay above this default page.
+    </p>
+
+    <p>Prefer to write them by hand? Here are the same pieces step by step.</p>
+
+    <h3>1. Join the shared network</h3>
+    <div class="codeblock">
+      <pre id="net"><span class="c"># in the service</span>
+    networks:
+      - storage-services
+
+<span class="c"># at the bottom of the compose file</span>
+networks:
+  storage-services:
+    external: true</pre>
+      <button class="copy" data-target="net">Copy</button>
+    </div>
+
+    <h3>2. Add labels for HTTP and HTTPS</h3>
+    <p>
+      Replace <code>myapp</code> with a unique name, <code>myapp.local</code> with your host name,
+      and <code>8080</code> with the port the container listens on. Router and service names must be
+      unique across all compose files.
+    </p>
+    <div class="codeblock">
+      <pre id="basic">    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=storage-services"
+      <span class="c"># HTTP</span>
+      - "traefik.http.routers.myapp.rule=Host(`myapp.local`)"
+      - "traefik.http.routers.myapp.entrypoints=web"
+      - "traefik.http.routers.myapp.service=myapp"
+      <span class="c"># HTTPS</span>
+      - "traefik.http.routers.myapp-secure.rule=Host(`myapp.local`)"
+      - "traefik.http.routers.myapp-secure.entrypoints=websecure"
+      - "traefik.http.routers.myapp-secure.tls=true"
+      - "traefik.http.routers.myapp-secure.service=myapp"
+      <span class="c"># Container port, shared by both routers</span>
+      - "traefik.http.services.myapp.loadbalancer.server.port=8080"</pre>
+      <button class="copy" data-target="basic">Copy</button>
+    </div>
+
+    <h3>3. Optional: split UI and API on one host</h3>
+    <p>
+      When one host serves two containers (for example a UI and an API under <code>/api</code>),
+      give the more specific route a higher priority so it wins.
+    </p>
+    <div class="codeblock">
+      <pre id="split">      <span class="c"># UI on port 3001 (priority 10)</span>
+      - "traefik.http.routers.myapp-ui.rule=Host(`myapp.local`)"
+      - "traefik.http.routers.myapp-ui.entrypoints=web"
+      - "traefik.http.routers.myapp-ui.priority=10"
+      - "traefik.http.routers.myapp-ui.service=myapp-ui"
+      - "traefik.http.routers.myapp-ui-secure.rule=Host(`myapp.local`)"
+      - "traefik.http.routers.myapp-ui-secure.entrypoints=websecure"
+      - "traefik.http.routers.myapp-ui-secure.tls=true"
+      - "traefik.http.routers.myapp-ui-secure.priority=10"
+      - "traefik.http.routers.myapp-ui-secure.service=myapp-ui"
+      - "traefik.http.services.myapp-ui.loadbalancer.server.port=3001"
+      <span class="c"># API on port 3000 (priority 20)</span>
+      - "traefik.http.routers.myapp-api.rule=Host(`myapp.local`) &amp;&amp; PathPrefix(`/api`)"
+      - "traefik.http.routers.myapp-api.entrypoints=web"
+      - "traefik.http.routers.myapp-api.priority=20"
+      - "traefik.http.routers.myapp-api.service=myapp-api"
+      - "traefik.http.routers.myapp-api-secure.rule=Host(`myapp.local`) &amp;&amp; PathPrefix(`/api`)"
+      - "traefik.http.routers.myapp-api-secure.entrypoints=websecure"
+      - "traefik.http.routers.myapp-api-secure.tls=true"
+      - "traefik.http.routers.myapp-api-secure.priority=20"
+      - "traefik.http.routers.myapp-api-secure.service=myapp-api"
+      - "traefik.http.services.myapp-api.loadbalancer.server.port=3000"</pre>
+      <button class="copy" data-target="split">Copy</button>
+    </div>
+
+    <h2>If it still doesn't work</h2>
+    <ul class="tight">
+      <li>The host name must resolve to this machine (DNS, router entry, or your <code>hosts</code> file). Names ending
+        in <code>.local</code> need mDNS or a manual entry.</li>
+      <li>The container must be on the <code>storage-services</code> network and <code>traefik.docker.network</code>
+        must name it.</li>
+      <li>The <code>server.port</code> label is the port inside the container, not a published host port.</li>
+      <li>Both routers (<code>web</code> and <code>websecure</code>) need their own unique names, and both must point to
+        the same <code>service</code>.</li>
+      <li>Run <code>docker logs traefik</code> to see configuration errors. Add <code>--log.level=DEBUG</code> to the
+        Traefik command for more detail.</li>
+    </ul>
+
+    <div class="note">
+      This page is a static file. Edit <code>index.html</code> in the <code>traefik-default</code> folder to change the
+      text; no restart is needed.
+    </div>
+
+    <footer>Traefik default route</footer>
+  </main>
+
+  <script>
+    (function () {
+      var l = window.location;
+      document.getElementById('f-url').textContent = l.href;
+      document.getElementById('f-host').textContent = l.host;
+      document.getElementById('f-proto').textContent =
+        l.protocol === 'https:' ? 'HTTPS (websecure, port ' + (l.port || '443') + ')'
+          : 'HTTP (web, port ' + (l.port || '80') + ')';
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) { }
+        document.body.removeChild(ta);
+      }
+
+      document.querySelectorAll('button.copy').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var text = document.getElementById(btn.dataset.target).innerText;
+          var done = function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+          };
+          // navigator.clipboard only exists on HTTPS or localhost
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+          } else {
+            fallbackCopy(text); done();
+          }
+        });
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var BT = '`';
+      var nameEl = $('g-name'), subEl = $('g-sub'), domEl = $('g-dom'), netEl = $('g-net');
+      var httpEl = $('g-http'), httpsEl = $('g-https');
+      var mapsEl = $('g-maps'), msgEl = $('g-msg'), outEl = $('gen-out');
+      var PLACEHOLDER = '# Fill in the form to generate labels';
+
+      function slug(s) {
+        return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      }
+
+      function normPath(p) {
+        p = p.trim();
+        if (!p || p === '/') return '/';
+        if (p.charAt(0) !== '/') p = '/' + p;
+        return p.replace(/\/+$/, '') || '/';
+      }
+
+      function addRow(path, port) {
+        var row = document.createElement('div');
+        row.className = 'map';
+        row.innerHTML =
+          '<input type="text" class="m-path" aria-label="Path prefix" placeholder="/" spellcheck="false">' +
+          '<input type="number" class="m-port" aria-label="Container port" placeholder="8080" min="1" max="65535">' +
+          '<button type="button" class="btn m-del" aria-label="Remove mapping">Remove</button>';
+        row.querySelector('.m-path').value = path || '';
+        row.querySelector('.m-port').value = port || '';
+        mapsEl.appendChild(row);
+      }
+
+      function show(text, isErr) {
+        msgEl.textContent = text;
+        msgEl.className = 'msg' + (isErr ? ' err' : '');
+        outEl.textContent = PLACEHOLDER;
+      }
+
+      function update() {
+        var name = slug(nameEl.value);
+        subEl.placeholder = name || 'myapp';
+        if (!name) return show('Enter a service name.', false);
+
+        var sub = subEl.value.trim().toLowerCase() || name;
+        var dom = domEl.value.trim().toLowerCase().replace(/^\.+|\.+$/g, '');
+        var host = dom ? sub + '-' + dom : sub;
+        if (!/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(host)) {
+          return show('Host "' + host + '" has invalid characters. Use letters, digits, dots and hyphens.', true);
+        }
+
+        var net = netEl.value.trim();
+        if (!net) return show('Enter the Docker network name.', true);
+        if (!httpEl.checked && !httpsEl.checked) return show('Select HTTP, HTTPS, or both.', true);
+
+        var rows = mapsEl.querySelectorAll('.map');
+        var maps = [], seen = {};
+        for (var i = 0; i < rows.length; i++) {
+          var rawPath = rows[i].querySelector('.m-path').value;
+          var rawPort = rows[i].querySelector('.m-port').value.trim();
+          var path = normPath(rawPath);
+          if (!/^\/[A-Za-z0-9._~\/-]*$/.test(path)) {
+            return show('Mapping ' + (i + 1) + ': path can only contain letters, digits and . _ ~ / -', true);
+          }
+          if (rawPort === '') return show('Enter a container port for mapping ' + (i + 1) + '.', false);
+          var port = Number(rawPort);
+          if (!/^\d+$/.test(rawPort) || port < 1 || port > 65535) {
+            return show('Mapping ' + (i + 1) + ': port must be a number from 1 to 65535.', true);
+          }
+          if (seen[path]) return show('Path "' + path + '" is used by more than one mapping.', true);
+          seen[path] = true;
+          maps.push({ path: path, port: port });
+        }
+
+        // Unique service/router names
+        var used = {};
+        maps.forEach(function (m) {
+          var id = name;
+          if (maps.length > 1) id = name + '-' + (m.path === '/' ? 'root' : slug(m.path));
+          var base = id, n = 2;
+          while (used[id]) { id = base + '-' + n++; }
+          used[id] = true;
+          m.id = id;
+          m.priority = m.path === '/' ? 10 : 10 + m.path.length;
+          m.rule = 'Host(' + BT + host + BT + ')' +
+            (m.path === '/' ? '' : ' && PathPrefix(' + BT + m.path + BT + ')');
+        });
+
+        var L = [];
+        var p = function (s) { L.push('      - "' + s + '"'); };
+        var c = function (s) { L.push('      # ' + s); };
+
+        L.push('    networks:');
+        L.push('      - ' + net);
+        L.push('    labels:');
+        p('traefik.enable=true');
+        p('traefik.docker.network=' + net);
+
+        maps.forEach(function (m) {
+          c(m.path + ' -> port ' + m.port);
+          if (httpEl.checked) {
+            var r = 'traefik.http.routers.' + m.id;
+            p(r + '.rule=' + m.rule);
+            p(r + '.entrypoints=web');
+            p(r + '.priority=' + m.priority);
+            p(r + '.service=' + m.id);
+          }
+          if (httpsEl.checked) {
+            var s = 'traefik.http.routers.' + m.id + '-secure';
+            p(s + '.rule=' + m.rule);
+            p(s + '.entrypoints=websecure');
+            p(s + '.tls=true');
+            p(s + '.priority=' + m.priority);
+            p(s + '.service=' + m.id);
+          }
+          p('traefik.http.services.' + m.id + '.loadbalancer.server.port=' + m.port);
+        });
+
+        msgEl.textContent = 'Host: ' + host + '  ·  ' + maps.length + ' mapping' + (maps.length > 1 ? 's' : '');
+        msgEl.className = 'msg';
+        outEl.textContent = L.join('\n');
+      }
+
+      $('g-add').addEventListener('click', function () {
+        addRow('', '');
+        var inputs = mapsEl.querySelectorAll('.m-path');
+        inputs[inputs.length - 1].focus();
+        update();
+      });
+
+      mapsEl.addEventListener('click', function (e) {
+        if (!e.target.classList.contains('m-del')) return;
+        var rows = mapsEl.querySelectorAll('.map');
+        var row = e.target.closest('.map');
+        if (rows.length === 1) {
+          row.querySelector('.m-path').value = '';
+          row.querySelector('.m-port').value = '';
+        } else {
+          row.remove();
+        }
+        update();
+      });
+
+      $('gen').addEventListener('input', update);
+      $('gen').addEventListener('change', update);
+      $('gen').addEventListener('submit', function (e) { e.preventDefault(); });
+
+      addRow('/', '');
+      update();
+    })();
+  </script>
+</body>
+
+</html>
